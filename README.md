@@ -73,7 +73,7 @@ linkedin-lite/
 
 ## Sample Test Accounts
 
-All seeded demo accounts use the password **`DemoUser@2026`**:
+All seeded demo accounts use the password **`**:
 
 | Username | Role / Headline |
 | --- | --- |
@@ -94,4 +94,4 @@ The test suite verifies account registration/login/logout, profile editing and i
 
 ---
 
-Copyright All India Right Abhishek Shrivastava @2026
+Copyright All India Right Reserved Abhishek Shrivastava @2026
