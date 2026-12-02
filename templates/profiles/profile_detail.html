@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.display_name }} · LinkedIn Lite{% endblock %}
+
+{% block content %}
+<div class="profile-container stack-md">
+  <!-- Main Profile Header Card -->
+  <section class="card">
+    <div class="profile-cover"></div>
+    <div class="profile-header-body">
+      <div class="profile-top-row">
+        <div>
+          {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="{{ profile.display_name }}" class="avatar avatar-xl">
+          {% else %}
+            <span class="avatar-fallback avatar-xl">{{ profile.initials }}</span>
+          {% endif %}
+        </div>
+
+        <div>
+          {% if is_own_profile %}
+            <a href="{% url 'profiles:edit' %}" class="btn btn-secondary">Edit Profile</a>
+          {% else %}
+            <button
+              type="button"
+              class="btn {% if is_following %}btn-outline{% else %}btn-primary{% endif %}"
+              data-follow-btn
+              data-username="{{ profile_user.username }}"
+              data-url="{% url 'network:toggle_follow' profile_user.username %}"
+              aria-pressed="{% if is_following %}true{% else %}false{% endif %}"
+            >
+              {% if is_following %}Following{% else %}Follow{% endif %}
+            </button>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="profile-identity">
+        <h1 class="profile-name">
+          {{ profile.display_name }}
+          <span class="profile-username">@{{ profile_user.username }}</span>
+        </h1>
+        {% if profile.headline %}
+          <p class="profile-headline">{{ profile.headline }}</p>
+        {% endif %}
+
+        <div class="profile-meta-line tabular-nums">
+          {% if profile.location %}
+            <span>{{ profile.location }}</span>
+            <span aria-hidden="true">·</span>
+          {% endif %}
+          <a href="{% url 'network:followers_list' profile_user.username %}" class="profile-meta-link">
+            <span data-user-followers-count="{{ profile_user.username }}">{{ followers_count }}</span> follower{{ followers_count|pluralize }}
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href="{% url 'network:following_list' profile_user.username %}" class="profile-meta-link">
+            <span>{{ following_count }}</span> following
+          </a>
+          {% if profile.contact_info %}
+            <span aria-hidden="true">·</span>
+            <span>{{ profile.contact_info }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="card card-padded">
+    <h2 class="profile-section-title">About</h2>
+    {% if profile.about %}
+      <p style="margin: 0; color: var(--text-secondary); white-space: pre-line;">{{ profile.about }}</p>
+    {% else %}
+      <p style="margin: 0; color: var(--text-muted);">No bio added yet.</p>
+    {% endif %}
+  </section>
+
+  <!-- Education -->
+  <section class="card card-padded">
+    <h2 class="profile-section-title">Education</h2>
+    {% if profile.education %}
+      <p style="margin: 0; color: var(--text-secondary); white-space: pre-line;">{{ profile.education }}</p>
+    {% else %}
+      <p style="margin: 0; color: var(--text-muted);">No education details listed yet.</p>
+    {% endif %}
+  </section>
+
+  <!-- Skills -->
+  <section class="card card-padded">
+    <h2 class="profile-section-title">Skills</h2>
+    {% if profile.skills_list %}
+      <div class="skills-grid">
+        {% for skill in profile.skills_list %}
+          <span class="skill-item">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="margin: 0; color: var(--text-muted);">No skills added yet.</p>
+    {% endif %}
+  </section>
+
+  <!-- Recent Posts -->
+  <section class="stack-md">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <h2 class="profile-section-title" style="margin: 0;">Recent Posts ({{ posts|length }})</h2>
+    </div>
+    {% if posts %}
+      {% for post in posts %}
+        {% include 'partials/post_card.html' %}
+      {% endfor %}
+    {% else %}
+      <div class="card empty-state">
+        <h3>No posts yet</h3>
+        <p>{{ profile.display_name }} hasn't published any updates yet.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

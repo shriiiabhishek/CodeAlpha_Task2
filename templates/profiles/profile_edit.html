@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile · LinkedIn Lite{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+  <div class="card card-padded">
+    <div class="page-header-row">
+      <h1 class="page-heading">Edit Professional Profile</h1>
+      <a href="{% url 'profiles:my_profile' %}" class="btn btn-outline btn-sm">Back to Profile</a>
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-error" style="margin-bottom: 16px;">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'profiles:edit' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <span class="form-label">Profile Photo</span>
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+          {% if profile.avatar %}
+            <img id="avatar-preview-img" src="{{ profile.avatar.url }}" alt="{{ profile.display_name }}" class="avatar avatar-lg">
+          {% else %}
+            <img id="avatar-preview-img" alt="Avatar preview" class="avatar avatar-lg" hidden>
+          {% endif %}
+          <div>
+            <input type="file" name="avatar" id="id_avatar" accept=".jpg,.jpeg,.png,.webp" class="form-control" style="max-width: 320px;">
+            <div class="form-help">JPG, PNG, or WebP up to 5 MB.</div>
+            {% if profile.avatar %}
+            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 6px;">
+              <input type="checkbox" name="remove_avatar"> Remove current photo
+            </label>
+            {% endif %}
+            {% for err in form.avatar.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="id_full_name" class="form-label">Full Name</label>
+        <input type="text" name="full_name" id="id_full_name" class="form-control" value="{{ form.full_name.value|default:'' }}" required>
+        {% for err in form.full_name.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="id_headline" class="form-label">Professional Headline</label>
+        <input type="text" name="headline" id="id_headline" class="form-control" value="{{ form.headline.value|default:'' }}" placeholder="e.g. Computer Science Student | Python & Django Developer">
+        {% for err in form.headline.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="id_location" class="form-label">Location</label>
+        <input type="text" name="location" id="id_location" class="form-control" value="{{ form.location.value|default:'' }}" placeholder="e.g. Bengaluru, India">
+        {% for err in form.location.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="id_about" class="form-label">About</label>
+        <textarea name="about" id="id_about" rows="4" class="form-control" placeholder="Share your experience, projects, and goals...">{{ form.about.value|default:'' }}</textarea>
+        {% for err in form.about.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="id_education" class="form-label">Education</label>
+        <textarea name="education" id="id_education" rows="3" class="form-control" placeholder="e.g. B.Tech Computer Science, University (2022 - 2026)">{{ form.education.value|default:'' }}</textarea>
+        {% for err in form.education.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="id_skills" class="form-label">Skills (comma-separated)</label>
+        <input type="text" name="skills" id="id_skills" class="form-control" value="{{ form.skills.value|default:'' }}" placeholder="Python, Django, SQLite, HTML5, CSS3, JavaScript">
+        {% for err in form.skills.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="id_contact_info" class="form-label">Contact Information (optional)</label>
+        <input type="text" name="contact_info" id="id_contact_info" class="form-control" value="{{ form.contact_info.value|default:'' }}" placeholder="Email, portfolio URL, or GitHub link">
+        {% for err in form.contact_info.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+        <a href="{% url 'profiles:my_profile' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

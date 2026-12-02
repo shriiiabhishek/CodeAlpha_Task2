@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Members · LinkedIn Lite{% endblock %}
+
+{% block content %}
+<div class="stack-lg">
+  <div class="card card-padded">
+    <h1 class="page-heading" style="margin-bottom: 12px;">Search Members</h1>
+    <form method="get" action="{% url 'profiles:search' %}" class="search-bar-form">
+      <div class="search-input-wrap">
+        <input
+          type="search"
+          name="q"
+          class="form-control"
+          value="{{ query }}"
+          placeholder="Search by name, @username, headline, skills (e.g. Django, Python), or location..."
+          aria-label="Search members"
+        >
+      </div>
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if query %}
+      <a href="{% url 'profiles:search' %}" class="btn btn-outline">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div>
+    <div style="margin-bottom: 12px; font-size: 13.5px; color: var(--text-secondary);" class="tabular-nums">
+      {% if query %}
+        Showing {{ results|length }} result{{ results|length|pluralize }} for "{{ query }}"
+      {% else %}
+        Showing {{ results|length }} registered member{{ results|length|pluralize }}
+      {% endif %}
+    </div>
+
+    {% if results %}
+    <div class="members-grid">
+      {% for member in results %}
+      <article class="card member-card">
+        <div class="member-card-top">
+          <a href="{% url 'profiles:detail' member.user.username %}">
+            {% if member.avatar %}
+              <img src="{{ member.avatar.url }}" alt="{{ member.display_name }}" class="avatar avatar-lg">
+            {% else %}
+              <span class="avatar-fallback avatar-lg">{{ member.initials }}</span>
+            {% endif %}
+          </a>
+          <div style="min-width: 0; flex: 1;">
+            <a href="{% url 'profiles:detail' member.user.username %}" style="font-family: var(--font-display); font-weight: 700; font-size: 16px;">
+              {{ member.display_name }}
+            </a>
+            <div style="font-size: 12.5px; color: var(--text-muted);">@{{ member.user.username }}{% if member.location %} · {{ member.location }}{% endif %}</div>
+            {% if member.headline %}
+            <p style="margin: 6px 0 0; font-size: 13.5px; color: var(--text-secondary);">{{ member.headline }}</p>
+            {% endif %}
+            {% if member.skills_list %}
+            <div style="margin-top: 8px; font-size: 12.5px; color: var(--text-muted);">
+              Skills: {{ member.skills_list|slice:":4"|join:" · " }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="member-card-bottom">
+          <span class="tabular-nums" style="font-size: 12.5px; color: var(--text-muted);">
+            <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
+          </span>
+          <div style="display: flex; gap: 8px;">
+            <a href="{% url 'profiles:detail' member.user.username %}" class="btn btn-outline btn-sm">View Profile</a>
+            {% if member.user != request.user %}
+            <button
+              type="button"
+              class="btn btn-sm {% if member.user.id in following_ids %}btn-outline{% else %}btn-primary{% endif %}"
+              data-follow-btn
+              data-username="{{ member.user.username }}"
+              data-url="{% url 'network:toggle_follow' member.user.username %}"
+              aria-pressed="{% if member.user.id in following_ids %}true{% else %}false{% endif %}"
+            >
+              {% if member.user.id in following_ids %}Following{% else %}Follow{% endif %}
+            </button>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <h3>No matching members found</h3>
+      <p>Try searching a broader skill, name, or headline keyword.</p>
+      <a href="{% url 'profiles:search' %}" class="btn btn-outline btn-sm">Show All Members</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

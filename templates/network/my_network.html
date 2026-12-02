@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}My Network · LinkedIn Lite{% endblock %}
+
+{% block content %}
+<div class="stack-lg">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-heading">My Network</h1>
+      <p style="margin: 4px 0 0; font-size: 14px; color: var(--text-secondary);">
+        Discover peers, manage who you follow, and review your followers.
+      </p>
+    </div>
+
+    <div class="segmented-tabs" role="navigation" aria-label="Network sections">
+      <a href="{% url 'network:my_network' %}?tab=suggestions" class="segmented-tab {% if active_tab == 'suggestions' %}is-active{% endif %}">
+        Suggestions (<span class="tabular-nums">{{ suggestions_count }}</span>)
+      </a>
+      <a href="{% url 'network:my_network' %}?tab=following" class="segmented-tab {% if active_tab == 'following' %}is-active{% endif %}">
+        Following (<span class="tabular-nums" data-my-following-count>{{ following_count }}</span>)
+      </a>
+      <a href="{% url 'network:my_network' %}?tab=followers" class="segmented-tab {% if active_tab == 'followers' %}is-active{% endif %}">
+        Followers (<span class="tabular-nums">{{ followers_count }}</span>)
+      </a>
+    </div>
+  </div>
+
+  {% if active_tab == 'following' %}
+    {% if following_profiles %}
+    <div class="members-grid">
+      {% for member in following_profiles %}
+      <article class="card member-card">
+        <div class="member-card-top">
+          <a href="{% url 'profiles:detail' member.user.username %}">
+            {% if member.avatar %}
+              <img src="{{ member.avatar.url }}" alt="{{ member.display_name }}" class="avatar avatar-lg">
+            {% else %}
+              <span class="avatar-fallback avatar-lg">{{ member.initials }}</span>
+            {% endif %}
+          </a>
+          <div style="min-width: 0; flex: 1;">
+            <a href="{% url 'profiles:detail' member.user.username %}" style="font-family: var(--font-display); font-weight: 700; font-size: 16px;">{{ member.display_name }}</a>
+            <div style="font-size: 12.5px; color: var(--text-muted);">@{{ member.user.username }}</div>
+            {% if member.headline %}<p style="margin: 6px 0 0; font-size: 13.5px; color: var(--text-secondary);">{{ member.headline }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="member-card-bottom">
+          <span class="tabular-nums" style="font-size: 12.5px; color: var(--text-muted);">
+            <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
+          </span>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            data-follow-btn
+            data-username="{{ member.user.username }}"
+            data-url="{% url 'network:toggle_follow' member.user.username %}"
+            aria-pressed="true"
+          >Following</button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <h3>You are not following anyone yet</h3>
+      <p>Switch to Suggestions to connect with developers and classmates.</p>
+      <a href="{% url 'network:my_network' %}?tab=suggestions" class="btn btn-primary btn-sm">Browse Suggestions</a>
+    </div>
+    {% endif %}
+
+  {% elif active_tab == 'followers' %}
+    {% if follower_profiles %}
+    <div class="members-grid">
+      {% for member in follower_profiles %}
+      <article class="card member-card">
+        <div class="member-card-top">
+          <a href="{% url 'profiles:detail' member.user.username %}">
+            {% if member.avatar %}
+              <img src="{{ member.avatar.url }}" alt="{{ member.display_name }}" class="avatar avatar-lg">
+            {% else %}
+              <span class="avatar-fallback avatar-lg">{{ member.initials }}</span>
+            {% endif %}
+          </a>
+          <div style="min-width: 0; flex: 1;">
+            <a href="{% url 'profiles:detail' member.user.username %}" style="font-family: var(--font-display); font-weight: 700; font-size: 16px;">{{ member.display_name }}</a>
+            <div style="font-size: 12.5px; color: var(--text-muted);">@{{ member.user.username }}</div>
+            {% if member.headline %}<p style="margin: 6px 0 0; font-size: 13.5px; color: var(--text-secondary);">{{ member.headline }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="member-card-bottom">
+          <span class="tabular-nums" style="font-size: 12.5px; color: var(--text-muted);">
+            <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
+          </span>
+          <button
+            type="button"
+            class="btn btn-sm {% if member.user.id in following_ids %}btn-outline{% else %}btn-primary{% endif %}"
+            data-follow-btn
+            data-username="{{ member.user.username }}"
+            data-url="{% url 'network:toggle_follow' member.user.username %}"
+            aria-pressed="{% if member.user.id in following_ids %}true{% else %}false{% endif %}"
+          >{% if member.user.id in following_ids %}Following{% else %}Follow Back{% endif %}</button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <h3>No followers yet</h3>
+      <p>Publish helpful updates and engage with posts to grow your network.</p>
+    </div>
+    {% endif %}
+
+  {% else %}
+    {% if suggestions %}
+    <div class="members-grid">
+      {% for member in suggestions %}
+      <article class="card member-card">
+        <div class="member-card-top">
+          <a href="{% url 'profiles:detail' member.user.username %}">
+            {% if member.avatar %}
+              <img src="{{ member.avatar.url }}" alt="{{ member.display_name }}" class="avatar avatar-lg">
+            {% else %}
+              <span class="avatar-fallback avatar-lg">{{ member.initials }}</span>
+            {% endif %}
+          </a>
+          <div style="min-width: 0; flex: 1;">
+            <a href="{% url 'profiles:detail' member.user.username %}" style="font-family: var(--font-display); font-weight: 700; font-size: 16px;">{{ member.display_name }}</a>
+            <div style="font-size: 12.5px; color: var(--text-muted);">@{{ member.user.username }}{% if member.location %} · {{ member.location }}{% endif %}</div>
+            {% if member.headline %}<p style="margin: 6px 0 0; font-size: 13.5px; color: var(--text-secondary);">{{ member.headline }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="member-card-bottom">
+          <span class="tabular-nums" style="font-size: 12.5px; color: var(--text-muted);">
+            <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
+          </span>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-follow-btn
+            data-username="{{ member.user.username }}"
+            data-url="{% url 'network:toggle_follow' member.user.username %}"
+            aria-pressed="false"
+          >Follow</button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <h3>You've connected with everyone!</h3>
+      <p>Use Search to revisit any member's profile or view who you follow.</p>
+      <a href="{% url 'network:my_network' %}?tab=following" class="btn btn-outline btn-sm">View Following</a>
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

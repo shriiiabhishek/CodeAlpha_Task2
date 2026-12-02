@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ target_user.profile.display_name }} · {{ list_type }} · LinkedIn Lite{% endblock %}
+
+{% block content %}
+<div class="profile-container stack-md">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-heading">{{ target_user.profile.display_name }} · {{ list_type }}</h1>
+      <p style="margin: 4px 0 0; font-size: 14px; color: var(--text-secondary);">@{{ target_user.username }}</p>
+    </div>
+    <a href="{% url 'profiles:detail' target_user.username %}" class="btn btn-outline btn-sm">Back to Profile</a>
+  </div>
+
+  {% if profiles_list %}
+  <div class="members-grid">
+    {% for member in profiles_list %}
+    <article class="card member-card">
+      <div class="member-card-top">
+        <a href="{% url 'profiles:detail' member.user.username %}">
+          {% if member.avatar %}
+            <img src="{{ member.avatar.url }}" alt="{{ member.display_name }}" class="avatar avatar-md">
+          {% else %}
+            <span class="avatar-fallback avatar-md">{{ member.initials }}</span>
+          {% endif %}
+        </a>
+        <div style="min-width: 0; flex: 1;">
+          <a href="{% url 'profiles:detail' member.user.username %}" style="font-family: var(--font-display); font-weight: 700; font-size: 15px;">{{ member.display_name }}</a>
+          <div style="font-size: 12.5px; color: var(--text-muted);">@{{ member.user.username }}</div>
+          {% if member.headline %}<p style="margin: 4px 0 0; font-size: 13px; color: var(--text-secondary);">{{ member.headline }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="member-card-bottom">
+        <span class="tabular-nums" style="font-size: 12.5px; color: var(--text-muted);">
+          <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
+        </span>
+        {% if member.user != request.user %}
+        <button
+          type="button"
+          class="btn btn-sm {% if member.user.id in following_ids %}btn-outline{% else %}btn-primary{% endif %}"
+          data-follow-btn
+          data-username="{{ member.user.username }}"
+          data-url="{% url 'network:toggle_follow' member.user.username %}"
+          aria-pressed="{% if member.user.id in following_ids %}true{% else %}false{% endif %}"
+        >{% if member.user.id in following_ids %}Following{% else %}Follow{% endif %}</button>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty-state">
+    <h3>No {{ list_type|lower }} yet</h3>
+    <p>When connections are added, they will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

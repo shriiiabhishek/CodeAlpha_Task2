@@ -1,0 +1,147 @@
+<article class="card post-card" id="post-card-{{ post.id }}">
+  <div class="post-header">
+    <div class="post-author-row">
+      <a href="{% url 'profiles:detail' post.author.username %}">
+        {% if post.author.profile.avatar %}
+          <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.profile.display_name }}" class="avatar avatar-md">
+        {% else %}
+          <span class="avatar-fallback avatar-md">{{ post.author.profile.initials }}</span>
+        {% endif %}
+      </a>
+      <div class="post-author-meta">
+        <div>
+          <a href="{% url 'profiles:detail' post.author.username %}" class="post-author-name">{{ post.author.profile.display_name }}</a>
+        </div>
+        {% if post.author.profile.headline %}
+          <div class="post-author-headline">{{ post.author.profile.headline }}</div>
+        {% endif %}
+        <div class="post-timestamp tabular-nums">
+          {{ post.created_at|date:"M j, Y · g:i A" }}{% if post.is_edited %} · Edited{% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if post.author == request.user %}
+    <div class="post-owner-actions">
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        data-open-edit-modal
+        data-post-id="{{ post.id }}"
+        data-url="{% url 'posts:edit_post' post.id %}"
+      >
+        Edit
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger-ghost btn-sm"
+        data-open-delete-modal
+        data-post-id="{{ post.id }}"
+        data-url="{% url 'posts:delete_post' post.id %}"
+      >
+        Delete
+      </button>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if post.content %}
+  <div class="post-body" id="post-content-{{ post.id }}">{{ post.content }}</div>
+  {% endif %}
+
+  {% if post.image %}
+  <div class="post-media">
+    <img src="{{ post.image.url }}" alt="Post attachment by {{ post.author.profile.display_name }}" loading="lazy">
+  </div>
+  {% endif %}
+
+  <div class="post-stats-line tabular-nums">
+    <span data-like-count="{{ post.id }}">{{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+    <span data-comment-count="{{ post.id }}">{{ post.comments_count }} comment{{ post.comments_count|pluralize }}</span>
+  </div>
+
+  <div class="post-action-bar">
+    <button
+      type="button"
+      class="post-action-btn {% if post.id in liked_post_ids %}is-liked{% endif %}"
+      data-like-btn
+      data-post-id="{{ post.id }}"
+      data-url="{% url 'posts:toggle_like' post.id %}"
+      aria-pressed="{% if post.id in liked_post_ids %}true{% else %}false{% endif %}"
+    >
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+      </svg>
+      <span data-like-label>{% if post.id in liked_post_ids %}Liked{% else %}Like{% endif %}</span>
+    </button>
+
+    <button
+      type="button"
+      class="post-action-btn"
+      data-toggle-comments
+      data-post-id="{{ post.id }}"
+    >
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>Comment</span>
+    </button>
+  </div>
+
+  <div id="comments-section-{{ post.id }}" class="comments-section {% if not post.comments.all %}is-collapsed{% endif %}">
+    <form
+      method="post"
+      action="{% url 'posts:add_comment' post.id %}"
+      class="comment-form"
+      data-comment-form
+      data-post-id="{{ post.id }}"
+    >
+      {% csrf_token %}
+      <input
+        type="text"
+        name="content"
+        class="comment-input"
+        placeholder="Write a comment..."
+        maxlength="1000"
+        required
+        aria-label="Write a comment"
+      >
+      <button type="submit" class="btn btn-primary btn-sm">Reply</button>
+    </form>
+
+    <div id="comments-list-{{ post.id }}" class="comments-list">
+      {% for comment in post.comments.all %}
+      <div class="comment-item" id="comment-item-{{ comment.id }}">
+        <a href="{% url 'profiles:detail' comment.author.username %}">
+          {% if comment.author.profile.avatar %}
+            <img src="{{ comment.author.profile.avatar.url }}" alt="{{ comment.author.profile.display_name }}" class="avatar avatar-sm">
+          {% else %}
+            <span class="avatar-fallback avatar-sm">{{ comment.author.profile.initials }}</span>
+          {% endif %}
+        </a>
+        <div class="comment-body-wrap">
+          <div class="comment-header">
+            <div>
+              <a href="{% url 'profiles:detail' comment.author.username %}" class="comment-author">{{ comment.author.profile.display_name }}</a>
+              <span class="comment-meta">· {{ comment.created_at|timesince }} ago</span>
+            </div>
+            {% if comment.author == request.user %}
+            <button
+              type="button"
+              class="btn btn-danger-ghost btn-sm"
+              data-delete-comment
+              data-comment-id="{{ comment.id }}"
+              data-post-id="{{ post.id }}"
+              data-url="{% url 'posts:delete_comment' comment.id %}"
+            >
+              Delete
+            </button>
+            {% endif %}
+          </div>
+          <p class="comment-text">{{ comment.content }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</article>
