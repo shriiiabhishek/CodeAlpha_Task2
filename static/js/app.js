@@ -33,6 +33,49 @@
     }, 2800);
   }
 
+  if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+    var localTimeFormatter = new Intl.DateTimeFormat(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
+    });
+    document.querySelectorAll('[data-local-time]').forEach(function (element) {
+      var date = new Date(element.getAttribute('datetime'));
+      if (!isNaN(date.getTime())) {
+        element.textContent = localTimeFormatter.format(date);
+      }
+    });
+  }
+
+  var presenceUrl = document.body.getAttribute('data-presence-url');
+  if (presenceUrl && window.fetch) {
+    var sendPresenceHeartbeat = function () {
+      fetch(presenceUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'X-CSRFToken': getCsrfToken(),
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        }
+      }).then(function (response) {
+        if (!response.ok) {
+          console.error('Presence heartbeat failed with status ' + response.status + '.');
+        }
+      }).catch(function (error) {
+        console.error('Presence heartbeat failed.', error);
+      });
+    };
+    window.setInterval(sendPresenceHeartbeat, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        sendPresenceHeartbeat();
+      }
+    });
+  }
+
   // Mobile Menu Toggle
   var mobileToggle = document.getElementById('mobile-menu-toggle');
   var mobileDrawer = document.getElementById('mobile-nav-drawer');

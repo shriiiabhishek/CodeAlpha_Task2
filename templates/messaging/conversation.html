@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Chat with {{ other_user.profile.display_name }} · LinkedIn Lite{% endblock %}
+{% block content %}
+<section class="message-layout card" data-conversation-id="{{ conversation.pk }}" data-poll-url="{% url 'messaging:conversation' conversation.pk %}" data-send-url="{% url 'messaging:send' conversation.pk %}">
+  <header class="message-header">
+    <a class="btn btn-ghost btn-sm" href="{% url 'messaging:inbox' %}">← Messages</a>
+    <div>
+      <h1><a href="{% url 'profiles:detail' other_user.username %}">{{ other_user.profile.display_name }}</a></h1>
+      <span id="presence-label">Connecting…</span>
+    </div>
+  </header>
+  <div id="message-list" class="message-list" aria-live="polite">
+    {% for message in messages %}
+    <article class="message-bubble {% if message.sender_id == user.id %}message-own{% endif %}" data-message-id="{{ message.pk }}">
+      <small>{{ message.sender.username }} · {{ message.created_at|date:'M j, H:i' }}</small>
+      {% if message.body %}<p>{{ message.body }}</p>{% endif %}
+      {% if message.attachment %}<a href="{{ message.attachment.url }}">Open attachment</a>{% endif %}
+      {% if message.sender_id == user.id %}
+        {% if message.read_at %}<small class="read-receipt">Read</small>{% endif %}
+        <form method="post" action="{% url 'messaging:delete' message.pk %}" data-delete-message>{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Delete</button></form>
+      {% endif %}
+    </article>
+    {% empty %}
+    <p class="empty-state">This is the start of your conversation.</p>
+    {% endfor %}
+  </div>
+  <p id="typing-indicator" class="typing-indicator" aria-live="polite"></p>
+  <form id="message-form" enctype="multipart/form-data" class="message-compose">
+    {% csrf_token %}
+    <label class="sr-only" for="message-body">Write a private message</label>
+    <textarea id="message-body" name="body" maxlength="4000" placeholder="Write a message" rows="2"></textarea>
+    <label class="message-attachment-label">Attach a file
+      <input type="file" name="attachment" accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.webm,.wav,.mp3,.ogg">
+    </label>
+    <button type="button" id="record-voice" class="btn btn-outline btn-sm">Record voice</button>
+    <button class="btn btn-primary" type="submit">Send</button>
+  </form>
+  <p id="message-error" class="form-error" role="alert"></p>
+</section>
+<script src="{% static 'js/messaging.js' %}"></script>
+{% endblock %}

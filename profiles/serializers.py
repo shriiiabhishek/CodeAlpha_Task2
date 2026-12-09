@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from network.models import Follow
+from network.models import Connection, Follow
 from .models import UserProfile
 
 
@@ -34,10 +34,26 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'followers_count',
             'following_count',
             'is_following',
+            'is_private',
         ]
 
     def get_avatar_url(self, obj):
+        if obj.is_private and not self._can_view(obj):
+            return ''
         return obj.avatar.url if obj.avatar else ''
+
+    def _can_view(self, obj):
+        request = self.context.get('request')
+        return bool(request and request.user.is_authenticated and (request.user == obj.user or Connection.between(request.user, obj.user).exists()))
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        allowed = request and request.user.is_authenticated and (request.user == instance.user or Connection.between(request.user, instance.user).exists())
+        if instance.is_private and not allowed:
+            for key in ('about', 'education', 'skills', 'skills_list', 'location', 'contact_info', 'avatar_url'):
+                data.pop(key, None)
+        return data
 
     def get_followers_count(self, obj):
         return Follow.objects.filter(following=obj.user).count()

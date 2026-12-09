@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}My applications · LinkedIn Lite{% endblock %}
+{% block content %}
+<section class="stack-md">
+  <h1 class="page-heading">My applications</h1>
+  {% for application in applications %}
+  <article class="card application-row">
+    <div>
+      <h2><a href="{% url 'jobs:detail' application.job.pk %}">{{ application.job.title }}</a></h2>
+      <p><a href="{% url 'jobs:company_detail' application.job.company_id %}">{{ application.job.company.name }}</a></p>
+      <p>Applied {{ application.created_at|date:'M j, Y · H:i' }} · Status: <strong>{{ application.get_status_display }}</strong></p>
+      {% if application.assessment.score != None %}
+      <p>Assessment: {{ application.assessment.score }}% ({% if application.assessment.passed %}Passed{% else %}Not passed{% endif %})</p>
+      {% endif %}
+    </div>
+    {% if application.status == 'assessment_pending' %}
+    <a class="btn btn-primary" href="{% url 'jobs:assessment' application.job.pk %}">Take assessment</a>
+    {% endif %}
+  </article>
+  {% empty %}
+  <div class="card empty-state">
+    <h3>No applications yet</h3>
+    <p>Roles you apply for will appear here with their application date and status.</p>
+    <a class="btn btn-primary" href="{% url 'jobs:list' %}">Explore jobs</a>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

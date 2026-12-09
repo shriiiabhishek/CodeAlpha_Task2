@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Messages · LinkedIn Lite{% endblock %}
+{% block content %}
+<section class="stack-md">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-heading">Messages</h1>
+      <p class="profile-headline">Private chats are available only between accepted connections.</p>
+    </div>
+  </div>
+  <form method="get" class="card card-padded conversation-search">
+    <label class="sr-only" for="conversation-query">Search conversations and connected people</label>
+    <input id="conversation-query" class="form-control" name="q" value="{{ query }}" placeholder="Search conversations and connected people">
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if query %}<a class="btn btn-outline" href="{% url 'messaging:inbox' %}">Clear</a>{% endif %}
+  </form>
+
+  {% if query %}
+  <section class="stack-sm">
+    <h2>Connected people</h2>
+    {% for person in search_users %}
+    <article class="card conversation-row">
+      <a href="{% url 'profiles:detail' person.username %}" class="conversation-person">{{ person.profile.display_name }} <small>@{{ person.username }}</small></a>
+      <a class="btn btn-outline btn-sm message-icon-link" href="{% url 'messaging:start' person.username %}" aria-label="Message {{ person.profile.display_name }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 12.5h5"></path></svg>
+        <span>Message</span>
+      </a>
+    </article>
+    {% empty %}
+      <div class="card empty-state"><p>No connected members match that search.</p></div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="stack-sm">
+    <h2>Conversations</h2>
+    {% for conversation in conversations %}
+      {% if conversation.user_low_id == user.id %}
+        {% with person=conversation.user_high %}{% include 'messaging/conversation_row.html' %}{% endwith %}
+      {% else %}
+        {% with person=conversation.user_low %}{% include 'messaging/conversation_row.html' %}{% endwith %}
+      {% endif %}
+    {% empty %}
+      <div class="card empty-state">
+        <h3>No conversations found</h3>
+        <p>Connect with another member first, then use Message on their profile.</p>
+        <a class="btn btn-outline" href="{% url 'profiles:search' %}">Find members</a>
+      </div>
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

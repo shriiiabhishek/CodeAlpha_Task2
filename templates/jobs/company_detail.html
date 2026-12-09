@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ company.name }} · Companies{% endblock %}
+{% block content %}
+<section class="stack-md">
+  <article class="card company-profile-card">
+    {% if company.logo %}<img class="company-logo company-logo-large" src="{{ company.logo.url }}" alt="{{ company.name }} logo">
+    {% else %}<span class="company-logo-fallback company-logo-large">{{ company.name|first|upper }}</span>{% endif %}
+    <div class="company-profile-content">
+      <div class="job-labels">
+        {% if company.is_verified %}<span class="job-status job-status-verified">Verified company</span>
+        {% else %}<span class="job-status job-status-unverified">Not verified</span>{% endif %}
+      </div>
+      <h1>{{ company.name }}</h1>
+      {% if company.description %}<p class="job-long-text">{{ company.description|linebreaksbr }}</p>
+      {% else %}<p class="profile-headline">No company description has been added.</p>{% endif %}
+      {% if user.is_authenticated %}{% if user.is_staff or company.owner_id == user.id %}
+      <a class="btn btn-outline btn-sm" href="{% url 'jobs:company_edit' company.pk %}">Edit company profile</a>
+      {% endif %}{% endif %}
+    </div>
+  </article>
+  <section class="stack-sm">
+    <h2>Open roles</h2>
+    {% for job in jobs %}
+    <article class="card job-card">
+      <div class="job-card-content">
+        {% if job.is_demo %}<span class="job-status job-status-demo">Demo only · Not a real vacancy</span>{% endif %}
+        <h3><a href="{% url 'jobs:detail' job.pk %}">{{ job.title }}</a></h3>
+        <p>{{ job.category }} · {{ job.get_employment_type_display }} · {{ job.get_mode_display }}{% if job.location %} · {{ job.location }}{% endif %}</p>
+        {% if job.compensation %}<p>{{ job.compensation }}</p>{% endif %}
+      </div>
+    </article>
+    {% empty %}
+    <div class="card empty-state"><p>No current listings for this company.</p></div>
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

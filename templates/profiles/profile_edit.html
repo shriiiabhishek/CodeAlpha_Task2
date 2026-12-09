@@ -80,6 +80,11 @@
         {% for err in form.contact_info.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
       </div>
 
+      <div class="form-group">
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="is_private" {% if form.is_private.value %}checked{% endif %}> Private profile (only approved connections can see full profile details)</label>
+        {% for err in form.is_private.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+      </div>
+
       <div style="display: flex; gap: 10px; margin-top: 20px;">
         <button type="submit" class="btn btn-primary">Save Profile</button>
         <a href="{% url 'profiles:my_profile' %}" class="btn btn-outline">Cancel</a>

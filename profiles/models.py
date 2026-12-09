@@ -18,6 +18,7 @@ class UserProfile(models.Model):
     skills = models.CharField(max_length=500, blank=True)
     location = models.CharField(max_length=120, blank=True)
     contact_info = models.CharField(max_length=180, blank=True)
+    is_private = models.BooleanField(default=False)
     avatar = models.ImageField(upload_to=avatar_upload_path, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

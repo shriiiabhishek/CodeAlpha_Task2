@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ company.name }} · Companies{% endblock %}
+{% block content %}
+<section class="card card-padded job-form-card">
+  <h1>Edit company profile</h1>
+  <form method="post" enctype="multipart/form-data" class="stack-md">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save company profile</button>
+      <a class="btn btn-outline" href="{% url 'jobs:company_detail' company.pk %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

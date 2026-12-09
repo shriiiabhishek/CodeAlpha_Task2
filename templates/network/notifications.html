@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Notifications · LinkedIn Lite{% endblock %}
+{% block content %}
+<section class="stack-md">
+  <div class="page-header-row"><h1 class="page-heading">Notifications <span>({{ unread_count }} unread)</span></h1>
+    <form method="post" action="{% url 'network:mark_all_notifications_read' %}">{% csrf_token %}<button class="btn btn-outline btn-sm">Mark all as read</button></form>
+  </div>
+  {% for item in notifications %}
+  <article class="card notification-row {% if not item.is_read %}notification-unread{% endif %}">
+    <p>{{ item.message }}</p><small>{{ item.created_at|date:'M j, Y · H:i' }}</small>
+    <div><a href="{{ item.url|default:'#' }}">Open</a>{% if not item.is_read %}<form method="post" action="{% url 'network:mark_notification_read' item.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">Mark read</button></form>{% endif %}</div>
+  </article>
+  {% empty %}<div class="card empty-state"><p>No notifications yet.</p></div>{% endfor %}
+</section>
+{% endblock %}

@@ -20,8 +20,11 @@
         <div>
           {% if is_own_profile %}
             <a href="{% url 'profiles:edit' %}" class="btn btn-secondary">Edit Profile</a>
+            <a href="{% url 'profiles:resume_pdf' %}" class="btn btn-outline">Download profile PDF</a>
+            <a href="{% url 'profiles:qr_png' profile_user.username %}" class="btn btn-outline">Download profile QR</a>
           {% else %}
-            <button
+            {% include 'partials/profile_connection_actions.html' %}
+            {% if user.is_authenticated %}{% if not profile.is_private or is_connected %}<button
               type="button"
               class="btn {% if is_following %}btn-outline{% else %}btn-primary{% endif %}"
               data-follow-btn
@@ -30,7 +33,8 @@
               aria-pressed="{% if is_following %}true{% else %}false{% endif %}"
             >
               {% if is_following %}Following{% else %}Follow{% endif %}
-            </button>
+            </button>{% endif %}{% endif %}
+            {% if user.is_authenticated %}<form method="post" action="{% url 'network:toggle_block' profile_user.username %}">{% csrf_token %}<button class="btn btn-outline">Block member</button></form><form method="post" action="{% url 'network:report_user' profile_user.username %}">{% csrf_token %}<input name="reason" minlength="10" required placeholder="Why are you reporting this member?"><button class="btn btn-outline">Report</button></form>{% endif %}
           {% endif %}
         </div>
       </div>
@@ -43,6 +47,8 @@
         {% if profile.headline %}
           <p class="profile-headline">{{ profile.headline }}</p>
         {% endif %}
+        {% if not is_own_profile %}<p class="profile-headline">{{ mutual_connections_count }} mutual connection{{ mutual_connections_count|pluralize }}</p>{% endif %}
+        {% if not is_own_profile %}<p class="connection-state-label">Connection status: {{ connection_status|title }}</p>{% endif %}
 
         <div class="profile-meta-line tabular-nums">
           {% if profile.location %}
@@ -88,10 +94,10 @@
   <!-- Skills -->
   <section class="card card-padded">
     <h2 class="profile-section-title">Skills</h2>
-    {% if profile.skills_list %}
+        {% if skills_with_endorsements %}
       <div class="skills-grid">
-        {% for skill in profile.skills_list %}
-          <span class="skill-item">{{ skill }}</span>
+            {% for skill in skills_with_endorsements %}
+          <div class="skill-item">{{ skill.name }} <small>{{ skill.count }}</small>{% if not is_own_profile and user.is_authenticated %}<form method="post" action="{% url 'network:endorse_skill' profile_user.username %}">{% csrf_token %}<input type="hidden" name="skill" value="{{ skill.name }}"><button class="btn btn-ghost btn-sm">Endorse</button></form>{% endif %}</div>
         {% endfor %}
       </div>
     {% else %}

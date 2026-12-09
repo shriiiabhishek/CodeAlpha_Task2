@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Post a job · LinkedIn Lite{% endblock %}
+{% block content %}
+<section class="card card-padded job-form-card">
+  <h1>Post a role</h1>
+  <p>Listings posted by members are unverified until staff review. Sample listings are reserved for the demo seed.</p>
+  <form method="post" enctype="multipart/form-data" class="stack-md">
+    {% csrf_token %}
+    <fieldset class="job-form-section">
+      <legend>Company profile</legend>
+      {{ company_form.as_p }}
+    </fieldset>
+    <fieldset class="job-form-section">
+      <legend>Role details</legend>
+      {{ form.as_p }}
+    </fieldset>
+    <button class="btn btn-primary" type="submit">Publish listing</button>
+  </form>
+</section>
+{% endblock %}

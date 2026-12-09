@@ -1,0 +1,12 @@
+{% if member.user != request.user %}
+  {% if member.user_id in connected_ids %}
+  <a class="btn btn-outline btn-sm message-icon-link" href="{% url 'messaging:start' member.user.username %}" aria-label="Message {{ member.display_name }}" title="Message {{ member.display_name }}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 12.5h5"></path></svg>
+    <span>Message</span>
+  </a>
+  {% elif member.user_id in pending_ids %}
+  <span class="connection-state connection-state-pending">Request Pending</span>
+  {% else %}
+  <a class="btn btn-outline btn-sm" href="{% url 'profiles:detail' member.user.username %}">Connect First</a>
+  {% endif %}
+{% endif %}

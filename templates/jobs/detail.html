@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} · Jobs{% endblock %}
+{% block content %}
+<div class="stack-md">
+  <article class="card job-detail-card">
+    <div class="job-detail-company">
+      <a class="company-logo-link" href="{% url 'jobs:company_detail' job.company_id %}">
+        {% if job.company.logo %}<img class="company-logo" src="{{ job.company.logo.url }}" alt="{{ job.company.name }} logo">
+        {% else %}<span class="company-logo-fallback">{{ job.company.name|first|upper }}</span>{% endif %}
+      </a>
+      <div>
+        <a href="{% url 'jobs:company_detail' job.company_id %}"><strong>{{ job.company.name }}</strong></a>
+        {% if job.company.is_verified %}<span class="job-status job-status-verified">Verified company</span>{% endif %}
+        {% if job.is_demo %}<span class="job-status job-status-demo">Demo only · Not a real vacancy</span>
+        {% elif not job.company.is_verified %}<span class="job-status job-status-unverified">Unverified listing</span>{% endif %}
+      </div>
+    </div>
+    <h1>{{ job.title }}</h1>
+    <div class="job-meta">
+      <span>{{ job.category }}</span>
+      <span>{{ job.get_employment_type_display }}</span>
+      <span>{{ job.get_mode_display }}</span>
+      {% if job.location %}<span>{{ job.location }}</span>{% endif %}
+      {% if job.experience %}<span>{{ job.experience }}</span>{% endif %}
+    </div>
+    <h2>About the role</h2>
+    <p class="job-long-text">{{ job.description|linebreaksbr }}</p>
+    {% if job.eligibility %}
+    <h2>Experience and eligibility</h2>
+    <p class="job-long-text">{{ job.eligibility|linebreaksbr }}</p>
+    {% endif %}
+    {% if job.required_skills %}<p><strong>Required skills:</strong> {{ job.required_skills }}</p>{% endif %}
+    <p class="job-meta">
+      {% if job.compensation %}<span>{{ job.compensation }}</span>{% endif %}
+      {% if job.deadline %}<span>Application deadline: {{ job.deadline|date:'M j, Y' }}</span>{% endif %}
+      <span>{{ job.vacancies }} opening{{ job.vacancies|pluralize }}</span>
+    </p>
+
+    {% if application %}
+      <div class="application-status-card">
+        <p>You applied on {{ application.created_at|date:'M j, Y' }}. Current status: <strong>{{ application.get_status_display }}</strong>.</p>
+        {% if application.status == 'assessment_pending' %}<a class="btn btn-primary" href="{% url 'jobs:assessment' job.pk %}">Take assessment</a>{% endif %}
+      </div>
+    {% elif user.is_authenticated and can_apply %}
+      <form method="post" enctype="multipart/form-data" action="{% url 'jobs:apply' job.pk %}" class="application-form">
+        {% csrf_token %}
+        <label class="form-label">Resume (PDF or DOCX, max 5 MB) {{ form.resume }}</label>
+        <button class="btn btn-primary" type="submit">Apply</button>
+      </form>
+    {% elif not can_apply %}
+      <p class="connection-state">Applications are closed for this listing.</p>
+    {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn btn-primary">Sign in to apply</a>
+    {% endif %}
+  </article>
+
+  {% if can_manage %}
+  <section class="stack-md">
+    <h2>Applications</h2>
+    {% for item in applications %}
+    <article class="card application-row">
+      <div>
+        <strong>{{ item.applicant.profile.display_name }}</strong>
+        <p>{{ item.get_status_display }} · Applied {{ item.created_at|date:'M j, Y' }}</p>
+        {% if item.assessment.score != None %}<p>Assessment score: {{ item.assessment.score }}%</p>{% endif %}
+        <a href="{{ item.resume.url }}">View resume</a>
+      </div>
+      <form method="post" action="{% url 'jobs:manage' job.pk %}" class="application-status-form">
+        {% csrf_token %}
+        <input type="hidden" name="application_id" value="{{ item.pk }}">
+        <label class="sr-only" for="status-{{ item.pk }}">Update application status</label>
+        <select id="status-{{ item.pk }}" name="status" class="form-control">
+          <option value="shortlisted">Shortlisted</option>
+          <option value="interview_review">Interview review</option>
+          <option value="interview_scheduled">Interview scheduled</option>
+          <option value="selected">Selected</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit">Update status</button>
+      </form>
+    </article>
+    {% empty %}
+    <div class="card empty-state"><p>No applications yet.</p></div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

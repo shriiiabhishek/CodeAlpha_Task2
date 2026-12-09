@@ -1,0 +1,26 @@
+{% if not is_own_profile %}
+<div class="profile-connection-actions">
+  {% if user.is_authenticated %}
+    <span class="connection-state connection-state-{{ connection_status|slugify }}">
+      {% if connection_status == 'not_connected' %}Not Connected{% elif connection_status == 'pending' %}Request Pending{% else %}{{ connection_status|title }}{% endif %}
+    </span>
+    {% if connection_status == 'connected' %}
+      <a class="btn btn-primary message-icon-link" href="{% url 'messaging:start' profile_user.username %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 12.5h5"></path></svg>
+        <span>Message</span>
+      </a>
+      <form method="post" action="{% url 'network:remove_connection' profile_user.username %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Remove connection</button></form>
+    {% elif incoming_request %}
+      <form method="post" action="{% url 'network:connection_request_action' incoming_request.pk 'accept' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Accept request</button></form>
+      <form method="post" action="{% url 'network:connection_request_action' incoming_request.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Reject</button></form>
+    {% elif outgoing_request %}
+      <form method="post" action="{% url 'network:connection_request_action' outgoing_request.pk 'cancel' %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Cancel request</button></form>
+    {% else %}
+      <form method="post" action="{% url 'network:connect' profile_user.username %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% if connection_status == 'rejected' %}Send new request{% else %}Connect First{% endif %}</button></form>
+    {% endif %}
+  {% else %}
+    <span class="connection-state connection-state-not-connected">Not Connected</span>
+    <a class="btn btn-primary" href="{% url 'accounts:login' %}">Sign in to connect</a>
+  {% endif %}
+</div>
+{% endif %}

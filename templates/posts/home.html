@@ -24,6 +24,15 @@
         </p>
       </div>
 
+      <section class="account-detail-summary" aria-label="Your account details">
+        <h2>Account details</h2>
+        <p><span>Username</span><strong>@{{ user.username }}</strong></p>
+        <p><span>Email</span><strong>{{ user.email|default:"Not provided" }}</strong></p>
+        {% if nav_profile.location %}<p><span>Location</span><strong>{{ nav_profile.location }}</strong></p>{% endif %}
+        <p><span>Member since</span><strong>{{ user.date_joined|date:"M j, Y" }}</strong></p>
+        {% if user.last_login %}<p><span>Last login</span><strong>{{ user.last_login|date:"M j, Y, P" }}</strong></p>{% endif %}
+      </section>
+
       <div class="sidebar-stats">
         <a href="{% url 'network:followers_list' user.username %}" class="sidebar-stat-row">
           <span>Followers</span>
@@ -45,6 +54,20 @@
 
   <!-- Main Content -->
   <section class="stack-md" aria-label="Professional news feed">
+    <div class="card card-padded login-welcome">
+      <div>
+        <p class="login-welcome-label">You are logged in</p>
+        <h1>Welcome, {{ nav_profile.display_name }}</h1>
+        <p class="profile-headline">
+          Login time:
+          {% if user.last_login %}
+          <time datetime="{{ user.last_login|date:'c' }}" data-local-time>{{ user.last_login|date:"M j, Y, P" }}</time>
+          {% else %}Just now{% endif %}
+        </p>
+      </div>
+      <a href="{% url 'profiles:my_profile' %}" class="btn btn-outline btn-sm">View profile</a>
+    </div>
+
     <!-- Create Post Card -->
     <div class="card card-padded">
       <form method="post" action="{% url 'posts:create_post' %}" enctype="multipart/form-data" class="composer-form">
@@ -56,6 +79,7 @@
             <span class="avatar-fallback avatar-md">{{ nav_profile.initials }}</span>
           {% endif %}
           <textarea
+            id="post-composer"
             name="content"
             class="composer-textarea"
             placeholder="Share an update, project milestone, or engineering takeaway..."

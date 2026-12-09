@@ -9,15 +9,30 @@ SECRET_KEY = _env_secret if len(_env_secret) >= 24 else secrets.token_urlsafe(48
 
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').strip().lower() not in ('0', 'false', 'no')
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS',
+        'localhost,127.0.0.1,testserver',
+    ).split(',')
+    if host.strip()
+]
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 CSRF_TRUSTED_ORIGINS = [
-    '.run.app',
-    'localhost',
-    '127.0.0.1',
+    'https://*.run.app',
+    'http://localhost',
+    'https://localhost',
+    'http://127.0.0.1',
+    'https://127.0.0.1',
+] + [
+    origin.strip().rstrip('/')
+    for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
 ]
 
 INSTALLED_APPS = [
@@ -32,6 +47,9 @@ INSTALLED_APPS = [
     'profiles',
     'posts',
     'network',
+    'jobs',
+    'messaging',
+    'dashboard',
 ]
 
 MIDDLEWARE = [
@@ -41,6 +59,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'messaging.middleware.UserActivityMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
 ]
 

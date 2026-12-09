@@ -1,19 +1,19 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.timesince import timesince
 from django.views.decorators.http import require_POST
 
-from network.models import Follow
+from network.models import Connection, Follow, Notification, UserBlock
 from profiles.models import UserProfile
 from .forms import CommentForm, PostForm
 from .models import Comment, Like, Post
+from .permissions import get_visible_post
 
 
 def _is_ajax(request):
@@ -21,6 +21,16 @@ def _is_ajax(request):
         request.headers.get('X-Requested-With') == 'XMLHttpRequest'
         or 'application/json' in request.headers.get('Accept', '')
     )
+
+
+def _visible_posts(user):
+    connected = Connection.objects.filter(Q(user_low=user) | Q(user_high=user)).values_list('user_low_id', 'user_high_id')
+    allowed = set()
+    for low, high in connected:
+        allowed.add(high if low == user.pk else low)
+    pairs = UserBlock.objects.filter(Q(blocker=user) | Q(blocked=user)).values_list('blocker_id', 'blocked_id')
+    hidden = {second if first == user.pk else first for first, second in pairs}
+    return (Q(author__profile__is_private=False) | Q(author=user) | Q(author_id__in=allowed)) & ~Q(author_id__in=hidden)
 
 
 @login_required
@@ -31,7 +41,7 @@ def home_feed_view(request):
     )
 
     posts_qs = (
-        Post.objects.select_related('author', 'author__profile')
+        Post.objects.filter(_visible_posts(request.user)).select_related('author', 'author__profile')
         .prefetch_related(
             Prefetch('comments', queryset=Comment.objects.select_related('author', 'author__profile')),
         )
@@ -101,7 +111,7 @@ def create_post_view(request):
 
 @login_required
 def edit_post_view(request, post_id):
-    post = get_object_or_404(Post, pk=post_id)
+    post = get_visible_post(request.user, post_id)
     if post.author != request.user:
         raise PermissionDenied('You can only edit your own posts.')
 
@@ -140,7 +150,7 @@ def edit_post_view(request, post_id):
 @login_required
 @require_POST
 def delete_post_view(request, post_id):
-    post = get_object_or_404(Post, pk=post_id)
+    post = get_visible_post(request.user, post_id)
     if post.author != request.user:
         raise PermissionDenied('You can only delete your own posts.')
 
@@ -161,7 +171,7 @@ def delete_post_view(request, post_id):
 @login_required
 @require_POST
 def toggle_like_view(request, post_id):
-    post = get_object_or_404(Post, pk=post_id)
+    post = get_visible_post(request.user, post_id)
     existing = Like.objects.filter(post=post, user=request.user).first()
     if existing:
         existing.delete()
@@ -170,6 +180,8 @@ def toggle_like_view(request, post_id):
         try:
             Like.objects.create(post=post, user=request.user)
             liked = True
+            if post.author_id != request.user.pk:
+                Notification.objects.create(recipient=post.author, actor=request.user, kind='post_liked', message=f'{request.user.username} liked your post.', url='/')
         except IntegrityError:
             liked = True
 
@@ -187,7 +199,7 @@ def toggle_like_view(request, post_id):
 @login_required
 @require_POST
 def add_comment_view(request, post_id):
-    post = get_object_or_404(Post, pk=post_id)
+    post = get_visible_post(request.user, post_id)
     form = CommentForm(request.POST)
 
     if form.is_valid():
@@ -195,6 +207,8 @@ def add_comment_view(request, post_id):
         comment.post = post
         comment.author = request.user
         comment.save()
+        if post.author_id != request.user.pk:
+            Notification.objects.create(recipient=post.author, actor=request.user, kind='new_comment', message=f'{request.user.username} commented on your post.', url='/')
 
         comments_count = Comment.objects.filter(post=post).count()
         profile = request.user.profile

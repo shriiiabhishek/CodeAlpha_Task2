@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Private profile · LinkedIn Lite{% endblock %}
+{% block content %}
+<section class="card empty-state">
+  <h1>{{ profile.display_name }} has a private profile</h1>
+  <p>Connect with this member to see their profile and posts.</p>
+  {% include 'partials/profile_connection_actions.html' %}
+</section>
+{% endblock %}

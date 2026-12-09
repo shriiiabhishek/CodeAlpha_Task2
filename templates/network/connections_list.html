@@ -36,6 +36,7 @@
           <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
         </span>
         {% if member.user != request.user %}
+        {% include 'partials/member_message_action.html' %}
         <button
           type="button"
           class="btn btn-sm {% if member.user.id in following_ids %}btn-outline{% else %}btn-primary{% endif %}"

@@ -2,5 +2,5 @@
   "name": "LinkedIn Lite",
   "description": "A lightweight professional social networking platform for students, fresh graduates, developers, and job seekers built with Python Django, Django REST Framework, SQLite, HTML5, CSS3, and Vanilla JavaScript.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

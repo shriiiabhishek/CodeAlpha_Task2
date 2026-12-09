@@ -22,10 +22,32 @@
       <a href="{% url 'network:my_network' %}?tab=followers" class="segmented-tab {% if active_tab == 'followers' %}is-active{% endif %}">
         Followers (<span class="tabular-nums">{{ followers_count }}</span>)
       </a>
+      <a href="{% url 'network:my_network' %}?tab=connections" class="segmented-tab {% if active_tab == 'connections' %}is-active{% endif %}">
+        Connections (<span class="tabular-nums">{{ connections_count }}</span>)
+      </a>
+      <a href="{% url 'network:my_network' %}?tab=requests" class="segmented-tab {% if active_tab == 'requests' %}is-active{% endif %}">Requests ({{ received_count }})</a>
     </div>
   </div>
 
-  {% if active_tab == 'following' %}
+  {% if active_tab == 'requests' %}
+    <section class="stack-md">
+      <h2>Received requests</h2>
+      {% for item in received_requests %}
+      <article class="card member-card"><span>{{ item.sender.profile.display_name }} (@{{ item.sender.username }})</span>
+        <div class="member-card-bottom">
+          <form method="post" action="{% url 'network:connection_request_action' item.pk 'accept' %}">{% csrf_token %}<button class="btn btn-primary btn-sm">Accept</button></form>
+          <form method="post" action="{% url 'network:connection_request_action' item.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline btn-sm">Reject</button></form>
+        </div>
+      </article>
+      {% empty %}<p>No pending incoming requests.</p>{% endfor %}
+      <h2>Sent requests</h2>
+      {% for item in sent_requests %}
+      <article class="card member-card"><span>{{ item.recipient.profile.display_name }} (@{{ item.recipient.username }})</span>
+        <form method="post" action="{% url 'network:connection_request_action' item.pk 'cancel' %}">{% csrf_token %}<button class="btn btn-outline btn-sm">Cancel request</button></form>
+      </article>
+      {% empty %}<p>No pending sent requests.</p>{% endfor %}
+    </section>
+  {% elif active_tab == 'following' %}
     {% if following_profiles %}
     <div class="members-grid">
       {% for member in following_profiles %}
@@ -48,6 +70,7 @@
           <span class="tabular-nums" style="font-size: 12.5px; color: var(--text-muted);">
             <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
           </span>
+          {% include 'partials/member_message_action.html' %}
           <button
             type="button"
             class="btn btn-outline btn-sm"
@@ -66,6 +89,36 @@
       <p>Switch to Suggestions to connect with developers and classmates.</p>
       <a href="{% url 'network:my_network' %}?tab=suggestions" class="btn btn-primary btn-sm">Browse Suggestions</a>
     </div>
+    {% endif %}
+
+  {% elif active_tab == 'connections' %}
+    {% if connection_profiles %}
+    <div class="members-grid">
+      {% for member in connection_profiles %}
+      <article class="card member-card">
+        <div class="member-card-top">
+          <a href="{% url 'profiles:detail' member.user.username %}">
+            {% if member.avatar %}
+              <img src="{{ member.avatar.url }}" alt="{{ member.display_name }}" class="avatar avatar-lg">
+            {% else %}
+              <span class="avatar-fallback avatar-lg">{{ member.initials }}</span>
+            {% endif %}
+          </a>
+          <div style="min-width: 0; flex: 1;">
+            <a href="{% url 'profiles:detail' member.user.username %}" style="font-family: var(--font-display); font-weight: 700; font-size: 16px;">{{ member.display_name }}</a>
+            <div style="font-size: 12.5px; color: var(--text-muted);">@{{ member.user.username }}</div>
+            {% if member.headline %}<p style="margin: 6px 0 0; font-size: 13.5px; color: var(--text-secondary);">{{ member.headline }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="member-card-bottom">
+          <span class="connection-state connection-state-connected">Connected</span>
+          {% include 'partials/member_message_action.html' %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state"><h3>No connections yet</h3><p>Accept a connection request to start private conversations.</p></div>
     {% endif %}
 
   {% elif active_tab == 'followers' %}
@@ -91,6 +144,7 @@
           <span class="tabular-nums" style="font-size: 12.5px; color: var(--text-muted);">
             <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
           </span>
+          {% include 'partials/member_message_action.html' %}
           <button
             type="button"
             class="btn btn-sm {% if member.user.id in following_ids %}btn-outline{% else %}btn-primary{% endif %}"
@@ -133,6 +187,7 @@
           <span class="tabular-nums" style="font-size: 12.5px; color: var(--text-muted);">
             <span data-user-followers-count="{{ member.user.username }}">{{ member.followers_count }}</span> follower{{ member.followers_count|pluralize }}
           </span>
+          {% include 'partials/member_message_action.html' %}
           <button
             type="button"
             class="btn btn-primary btn-sm"

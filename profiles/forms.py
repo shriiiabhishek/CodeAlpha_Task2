@@ -17,6 +17,7 @@ class UserProfileForm(forms.ModelForm):
             'education',
             'skills',
             'contact_info',
+            'is_private',
             'avatar',
         ]
         widgets = {
@@ -28,6 +29,7 @@ class UserProfileForm(forms.ModelForm):
             'skills': forms.TextInput(attrs={'placeholder': 'Python, Django, SQLite, HTML5, CSS3, JavaScript'}),
             'contact_info': forms.TextInput(attrs={'placeholder': 'Optional email, portfolio URL, or GitHub handle'}),
             'avatar': forms.ClearableFileInput(attrs={'accept': '.jpg,.jpeg,.png,.webp'}),
+            'is_private': forms.CheckboxInput(),
         }
 
     def clean_full_name(self):

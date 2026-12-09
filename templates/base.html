@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
-<body>
+<body data-username="{{ user.username }}" data-presence-url="{% if user.is_authenticated %}{% url 'messaging:presence_heartbeat' %}{% endif %}">
   <header class="site-header">
     <div class="header-inner">
       <a href="{% if user.is_authenticated %}{% url 'posts:home' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="brand-link">
@@ -25,17 +25,24 @@
           Home
         </a>
         <a href="{% url 'network:my_network' %}" class="nav-link {% if request.resolver_match.app_name == 'network' %}is-active{% endif %}">
-          My Network
+          My Network{% if nav_connections_count %} <span class="notification-badge">{{ nav_connections_count }}</span>{% endif %}
         </a>
+        <a href="{% url 'network:notifications' %}" class="nav-link">Notifications{% if nav_unread_notifications %} <span class="notification-badge">{{ nav_unread_notifications }}</span>{% endif %}</a>
+        <a href="{% url 'network:blocked_users' %}" class="nav-link">Blocked</a>
         <a href="{% url 'profiles:search' %}" class="nav-link {% if request.resolver_match.url_name == 'search' %}is-active{% endif %}">
           Search
         </a>
+        <a href="{% url 'jobs:list' %}" class="nav-link {% if request.resolver_match.app_name == 'jobs' %}is-active{% endif %}">Jobs</a>
+        <a href="{% url 'jobs:my_applications' %}" class="nav-link">Applications</a>
+        <a href="{% url 'messaging:inbox' %}" class="nav-link">Messages{% if nav_unread_messages %} <span class="notification-badge">{{ nav_unread_messages }}</span>{% endif %}</a>
+        {% if user.is_staff %}<a href="{% url 'dashboard:home' %}" class="nav-link">Analytics</a>{% endif %}
         <a href="{% url 'profiles:my_profile' %}" class="nav-link {% if request.resolver_match.app_name == 'profiles' and request.resolver_match.url_name != 'search' %}is-active{% endif %}">
           Profile
         </a>
       </nav>
 
       <div class="header-actions">
+        <button type="button" id="theme-toggle" class="btn btn-ghost btn-sm" aria-label="Toggle dark mode">Theme</button>
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
           <button type="submit" class="btn btn-outline btn-sm">Logout</button>
@@ -62,7 +69,11 @@
       <div class="mobile-nav-links">
         <a href="{% url 'posts:home' %}" class="mobile-nav-link {% if request.resolver_match.app_name == 'posts' %}is-active{% endif %}">Home</a>
         <a href="{% url 'network:my_network' %}" class="mobile-nav-link {% if request.resolver_match.app_name == 'network' %}is-active{% endif %}">My Network</a>
+        <a href="{% url 'network:notifications' %}" class="mobile-nav-link">Notifications{% if nav_unread_notifications %} ({{ nav_unread_notifications }}){% endif %}</a>
         <a href="{% url 'profiles:search' %}" class="mobile-nav-link {% if request.resolver_match.url_name == 'search' %}is-active{% endif %}">Search</a>
+        <a href="{% url 'jobs:list' %}" class="mobile-nav-link">Jobs</a>
+        <a href="{% url 'jobs:my_applications' %}" class="mobile-nav-link">Applications</a>
+        <a href="{% url 'messaging:inbox' %}" class="mobile-nav-link">Messages</a>
         <a href="{% url 'profiles:my_profile' %}" class="mobile-nav-link {% if request.resolver_match.app_name == 'profiles' and request.resolver_match.url_name != 'search' %}is-active{% endif %}">Profile</a>
         <form method="post" action="{% url 'accounts:logout' %}" style="margin-top: 8px;">
           {% csrf_token %}
@@ -135,5 +146,6 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
   <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/theme.js' %}"></script>
 </body>
 </html>

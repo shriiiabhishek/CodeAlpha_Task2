@@ -1,0 +1,20 @@
+<article class="card conversation-row">
+  <div>
+    <a class="conversation-person" href="{% url 'messaging:conversation' conversation.pk %}">
+      {{ person.profile.display_name }} <small>@{{ person.username }}</small>
+    </a>
+    {% if conversation.last_message %}
+    <p class="conversation-preview">
+      {% if conversation.last_message.body %}{{ conversation.last_message.body|truncatewords:18 }}{% else %}Attachment{% endif %}
+      <small>{{ conversation.last_message.created_at|date:'M j, H:i' }}</small>
+    </p>
+    {% else %}
+    <p class="conversation-preview">No messages yet</p>
+    {% endif %}
+  </div>
+  <a class="btn btn-outline btn-sm message-icon-link" href="{% url 'messaging:conversation' conversation.pk %}" aria-label="Open chat with {{ person.profile.display_name }}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 12.5h5"></path></svg>
+    <span>Open chat</span>
+  </a>
+  {% if conversation.unread_count %}<span class="notification-badge" aria-label="{{ conversation.unread_count }} unread messages">{{ conversation.unread_count }}</span>{% endif %}
+</article>
