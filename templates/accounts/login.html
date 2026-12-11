@@ -40,7 +40,7 @@
           id="id_identifier"
           class="form-control"
           value="{{ form.identifier.value|default:'' }}"
-          placeholder="e.g. aarav_sharma"
+          placeholder="Enter your username or email"
           autocomplete="username"
           required
         >
@@ -68,24 +68,6 @@
       New to LinkedIn Lite? <a href="{% url 'accounts:register' %}" style="color: var(--accent-blue); font-weight: 600;">Create an account</a>
     </p>
 
-    <div class="demo-credentials-box">
-      <div style="font-weight: 600; color: var(--text-primary);">Demo Test Accounts</div>
-      <div style="color: var(--text-muted); font-size: 12px; margin-top: 2px;">Password for all sample accounts: <code>DemoUser@2026</code></div>
-      <div class="demo-account-row">
-        <div>
-          <strong>aarav_sharma</strong>
-          <div style="font-size: 12px; color: var(--text-muted);">Python &amp; Django Developer</div>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" data-demo-fill data-username="aarav_sharma" data-password="DemoUser@2026">Use Account</button>
-      </div>
-      <div class="demo-account-row">
-        <div>
-          <strong>maya_lin</strong>
-          <div style="font-size: 12px; color: var(--text-muted);">Product Designer &amp; Frontend</div>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" data-demo-fill data-username="maya_lin" data-password="DemoUser@2026">Use Account</button>
-      </div>
-    </div>
   </section>
 </div>
 {% endblock %}

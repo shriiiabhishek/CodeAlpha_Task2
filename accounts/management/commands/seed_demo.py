@@ -16,7 +16,7 @@ DEMO_USERS = [
     {
         'username': 'aarav_sharma',
         'email': 'aarav@linkedinlite.dev',
-        'password': 'DemoUser@2026',
+        'password': 'Demo@2026!',
         'full_name': 'Aarav Sharma',
         'headline': 'Computer Science Final Year | Python & Django Developer',
         'location': 'Bengaluru, India',
